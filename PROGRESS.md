@@ -9,6 +9,13 @@ meaningful changes, and note which tool/machine made it.
 
 Format: newest entries at the top.
 
+## 2026-11-27 (test fixes T-01, T-02, FE-01) — Claude (Windows) Add property / Add unit refusals shown on the form, request photo limits match the API
+
+- **Cause (T-01, T-02, FE-10)**: `createPropertyAction` and `createUnitAction` threw an Error when the API refused (403 `limit_reached`, 404 `not_found`), which Next.js shows as a blank 500 page. The API was correct; nothing to change there.
+- **Fix**: both actions now redirect back to `/landlord/properties/new` or `.../[id]/units/new` with `?error=`; the pages pass it to the forms, which show a red banner. New helper `friendlyApiError` in `lib/api-error.ts` reads the JSON body's `code`, `error` or `message` field (field name guessed from the test sheet: **check against the real API body**).
+- **FE-01**: the request photo picker now allows 5 photos, 10 MB each, no video (the API's rule; `MAX_FILES`, `ACCEPT`, `fileProblem` in `lib/maintenance-upload.ts`, help text in `maintenance-photo-picker.tsx`). This replaces the earlier "8 files, one video" noted in the tenant-side entry. Contractor job (10 files, one video) and quote (3 files, PDF) limits are unchanged: **compare them with the API sheet**.
+- **Verified**: `eslint` clean on changed files, 45 tests pass, no `tsc` errors in source. **Not seen in the browser or against the API.**
+
 ## 2026-11-06 (maintenance, handoff summary) — Claude (Windows) where the Maintenance feature stands, for the next agent or machine
 
 - **Done and pushed (commits `1e9c02d`, `89dd56a`, `d4953df`, `c04cc39`)**: all four parts of the backend's Maintenance and contractors module have screens. (1) Tenant: Requests list, Report a problem, one request. (2) Landlord: Maintenance list, request page, New request, Settings. (3) Landlord: Contractors, jobs and quotes on the request page. (4) Contractor: portal (Jobs, Quotes), invitation page, no-account email-link page. Each part has its own entry below; the design was approved as mock-ups first each time.
