@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { typeLabel } from "@/lib/type-labels";
 import Link from "next/link";
 import type { Property } from "@/lib/types";
 
@@ -44,7 +45,7 @@ export function PropertiesGrid({ properties }: { properties: Property[] }) {
                   🏢
                 </div>
                 <span className="shrink-0 text-xs px-2.5 py-1 rounded bg-accent-tint text-accent-dark font-medium">
-                  {property.propertyType}
+                  {typeLabel(property.propertyType)}
                 </span>
               </div>
 

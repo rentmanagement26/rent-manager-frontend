@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { typeLabel } from "@/lib/type-labels";
 import { notFound, redirect } from "next/navigation";
 import { requireBackendToken } from "@/lib/auth-guard";
 import { backendFetch } from "@/lib/api-client";
@@ -34,7 +35,7 @@ export default async function PropertyDetailPage({
 
   return (
     <div>
-      <PageHeader title={property.name} description={property.propertyType} />
+      <PageHeader title={property.name} description={typeLabel(property.propertyType)} />
 
       {unitArchived === "1" && (
         <p className="mb-4 rounded-lg bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700">
@@ -90,7 +91,7 @@ export default async function PropertyDetailPage({
                         {unit.status}
                       </span>
                     </div>
-                    <p className="text-sm text-muted">{unit.unitType}</p>
+                    <p className="text-sm text-muted">{typeLabel(unit.unitType)}</p>
                     <p className="text-sm text-heading">
                       {unit.bedrooms} bd &middot; {unit.bathrooms} ba &middot; {unit.squareFeet} sqft
                     </p>
@@ -122,7 +123,7 @@ export default async function PropertyDetailPage({
         <div className="bg-white rounded-2xl border border-default shadow-sm p-5">
           <p className="text-sm text-muted mb-4">Property type</p>
           <span className="text-sm px-3 py-1.5 rounded bg-accent-tint text-accent-dark">
-            {property.propertyType}
+            {typeLabel(property.propertyType)}
           </span>
 
           <div className="mt-6 pt-5 border-t border-default">

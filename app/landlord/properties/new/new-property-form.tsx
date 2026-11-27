@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { typeLabel } from "@/lib/type-labels";
 import Link from "next/link";
 import { createPropertyAction } from "@/app/landlord/properties/actions";
 import { PageHeader } from "@/components/page-header";
@@ -54,7 +55,7 @@ export function NewPropertyForm({ propertyTypes, error }: { propertyTypes: Prope
                 className={inputClass}
               >
                {propertyTypes.map((t) => (
-  <option key={t.id} value={t.id}>{t.name}</option>
+  <option key={t.id} value={t.id}>{typeLabel(t.name)}</option>
 ))}
               </select>
             </div>
@@ -166,7 +167,7 @@ export function NewPropertyForm({ propertyTypes, error }: { propertyTypes: Prope
           </div>
           <div className="mt-4 flex gap-2">
             <span className="text-sm px-3 py-1.5 rounded bg-accent-tint text-accent-dark">
-              {selectedType?.name}
+              {selectedType && typeLabel(selectedType.name)}
             </span>
             {postalCode && (
               <span className="text-sm px-3 py-1.5 rounded bg-subtle text-muted">

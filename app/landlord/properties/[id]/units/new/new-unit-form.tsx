@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { typeLabel } from "@/lib/type-labels";
 import { createUnitAction } from "@/app/landlord/properties/actions";
 import { PageHeader } from "@/components/page-header";
 import type { UnitType } from "@/lib/types";
@@ -40,7 +41,7 @@ export function NewUnitForm({ propertyId, unitTypes, error }: { propertyId: numb
                 className={inputClass}
               >
                 {unitTypes.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
+                  <option key={t.id} value={t.id}>{typeLabel(t.name)}</option>
                 ))}
               </select>
             </div>

@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
   // Do not announce the framework in an "x-powered-by" header.
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The /api answers depend on who is signed in (the cookie), so no cache or shared proxy may keep a copy.
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+    ];
   },
 };
 

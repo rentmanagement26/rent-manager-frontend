@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { typeLabel } from "@/lib/type-labels";
 import { notFound, redirect } from "next/navigation";
 import { requireBackendToken } from "@/lib/auth-guard";
 import { backendFetch } from "@/lib/api-client";
@@ -38,7 +39,7 @@ export default async function UnitDetailPage({
 
   return (
     <div>
-      <PageHeader title={unit.label} description={unit.unitType} />
+      <PageHeader title={unit.label} description={typeLabel(unit.unitType)} />
 
       {error && (
         <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">

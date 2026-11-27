@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { typeLabel } from "@/lib/type-labels";
 import Link from "next/link";
 import { updateUnitAction } from "@/app/landlord/properties/actions";
 import { PageHeader } from "@/components/page-header";
@@ -59,7 +60,7 @@ export function EditUnitForm({
                 className={inputClass}
               >
                 {unitTypes.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
+                  <option key={t.id} value={t.id}>{typeLabel(t.name)}</option>
                 ))}
               </select>
             </div>
