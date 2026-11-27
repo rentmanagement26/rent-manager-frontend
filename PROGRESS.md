@@ -9,6 +9,13 @@ meaningful changes, and note which tool/machine made it.
 
 Format: newest entries at the top.
 
+## 2026-11-27 (test fixes FE-02, FE-03, FE-04) — Claude (Windows)
+
+- **FE-02**: `/landlord/properties/[id]/units/new` now looks the property up first and shows the not-found page for one that is not the landlord's (same as the property page), so no form is drawn.
+- **FE-03**: the cause is `app/tenant/loading.tsx` (and the landlord one): a page under a loading screen streams, and a streamed page is always status 200 even when it says "not found". The check now runs in `proxy.ts` before anything streams: `/tenant/requests/<id>` with an id that is not a number, or that the backend answers 404 for, gets a real 404 (rewrite to a page that does not exist, so it loses the portal frame). Costs one extra backend call per view of a tenant request page. **Not done**: the same 200-on-not-found exists on other pages under the two loading screens (for example landlord property and unit pages); the test sheet only listed tenant requests.
+- **FE-04**: `next.config.ts` sets `poweredByHeader: false` and a `Content-Security-Policy-Report-Only` header (`'unsafe-inline'` scripts and styles, `https:` for images, media and connections). Nothing is blocked yet. **Next**: browse every page signed in, read the console for violations, then rename the header to `Content-Security-Policy` (a nonce-based policy in `proxy.ts` is the stricter later step).
+- **Verified**: `tsc` and `eslint` clean; with the dev server, `/tenant/requests/abc` and `/-1` answer 404, a valid-looking id signed out still redirects to login, no `x-powered-by`, CSP header present. **Not seen signed in**: the ownership 404 for a real number that is not theirs, the FE-02 page, or CSP violations in the console.
+
 ## 2026-11-27 (test fixes T-01, T-02, FE-01) — Claude (Windows) Add property / Add unit refusals shown on the form, request photo limits match the API
 
 - **Cause (T-01, T-02, FE-10)**: `createPropertyAction` and `createUnitAction` threw an Error when the API refused (403 `limit_reached`, 404 `not_found`), which Next.js shows as a blank 500 page. The API was correct; nothing to change there.
