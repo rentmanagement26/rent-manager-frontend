@@ -7,22 +7,22 @@ import { mediaUploadUrlAction, registerMediaAction } from "@/lib/maintenance-act
 import type { UploadTarget } from "@/lib/maintenance-types";
 import { goToSessionExpired } from "@/lib/session-expired-client";
 
-export const MAX_FILES = 8;
+// A request takes up to 5 photos of 10 MB each and no video (the API's rule); a contractor's job files have their own limits below.
+export const MAX_FILES = 5;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const VIDEO_TYPES = ["video/mp4", "video/quicktime"];
-// What the file picker offers.
-export const ACCEPT = [...PHOTO_TYPES, ...VIDEO_TYPES].join(",");
+// What the request photo picker offers (photos only).
+export const ACCEPT = PHOTO_TYPES.join(",");
 
 export const isVideo = (file: File) => VIDEO_TYPES.includes(file.type);
 
 // A sentence saying why `file` cannot be added to the files already chosen, or "" when it can. The server checks again.
 export function fileProblem(file: File, chosen: File[]): string {
-  if (!isVideo(file) && !PHOTO_TYPES.includes(file.type)) return `${file.name}: use a JPEG, PNG or WebP photo, or an MP4 or MOV video.`;
-  if (chosen.length >= MAX_FILES) return `You can add up to ${MAX_FILES} files.`;
-  if (isVideo(file) && chosen.some(isVideo)) return "Only one video can be added.";
-  if (file.size > (isVideo(file) ? MAX_VIDEO_BYTES : MAX_PHOTO_BYTES)) return `${file.name} is too large. A photo can be at most 10 MB and a video 50 MB.`;
+  if (!PHOTO_TYPES.includes(file.type)) return `${file.name}: use a JPEG, PNG or WebP photo (videos cannot be added).`;
+  if (chosen.length >= MAX_FILES) return `You can add up to ${MAX_FILES} photos.`;
+  if (file.size > MAX_PHOTO_BYTES) return `${file.name} is too large. A photo can be at most 10 MB.`;
   return "";
 }
 

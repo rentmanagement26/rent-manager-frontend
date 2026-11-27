@@ -6,7 +6,7 @@ import { createPropertyAction } from "@/app/landlord/properties/actions";
 import { PageHeader } from "@/components/page-header";
 import type { PropertyType } from "@/lib/types";
 
-export function NewPropertyForm({ propertyTypes }: { propertyTypes: PropertyType[] }) {
+export function NewPropertyForm({ propertyTypes, error }: { propertyTypes: PropertyType[]; error?: string }) {
   const [name, setName] = useState("");
   const [propertyTypeId, setPropertyTypeId] = useState(propertyTypes[0]?.id ?? 0);
   const [line1, setLine1] = useState("");
@@ -28,7 +28,7 @@ export function NewPropertyForm({ propertyTypes }: { propertyTypes: PropertyType
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         <div className="bg-white rounded-2xl border border-default shadow-sm p-6">
-
+          {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">{error}</p>}
 
           <form action={createPropertyAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">

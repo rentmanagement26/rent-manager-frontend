@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireBackendToken } from "@/lib/auth-guard";
 import { backendFetch } from "@/lib/api-client";
-import { extractErrorMessage } from "@/lib/api-error";
+import { extractErrorMessage, friendlyApiError } from "@/lib/api-error";
 import type { CreatePropertyInput, CreateUnitInput, UpdateUnitInput } from "@/lib/types";
 import {
   getPropertyMediaUploadUrl,
@@ -34,8 +34,10 @@ export async function createPropertyAction(formData: FormData) {
     body: JSON.stringify(input),
   });
 
+  // A refusal (plan limit reached, ...) goes back to the form as a message: throwing here shows a blank error page.
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response));
+    const message = await friendlyApiError(response, "property", "properties");
+    redirect(`/landlord/properties/new?error=${encodeURIComponent(message)}`);
   }
 
   redirect("/landlord/properties");
@@ -127,8 +129,10 @@ export async function createUnitAction(formData: FormData) {
     body: JSON.stringify(input),
   });
 
+  // A missing property (404) or a plan limit goes back to the form as a message instead of a blank error page.
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response));
+    const message = await friendlyApiError(response, "property", "units");
+    redirect(`/landlord/properties/${propertyId}/units/new?error=${encodeURIComponent(message)}`);
   }
 
   redirect(`/landlord/properties/${propertyId}`);

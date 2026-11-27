@@ -1,6 +1,6 @@
 "use client";
 
-// Lets the tenant choose up to 8 photos (and one video) for a request, with small previews and a remove button on each.
+// Lets the tenant or landlord choose up to 5 photos (no video) for a request, with small previews and a remove button on each.
 // The files are only chosen here; they are uploaded after the request is sent (see lib/maintenance-upload.ts).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCEPT, MAX_FILES, fileProblem, isVideo } from "@/lib/maintenance-upload";
@@ -64,7 +64,7 @@ export function PhotoPicker({ files, onChange, disabled }: { files: File[]; onCh
       </div>
       <input ref={input} type="file" accept={ACCEPT} multiple className="hidden" onChange={(event) => addFiles(event.target.files)} />
       <p className="mt-2 text-xs text-muted">
-        Up to {MAX_FILES} files, one of them a video (about 20 seconds). Your landlord and the people they send to fix it can see them, so keep other people and
+        Up to {MAX_FILES} photos, 10 MB each (no video). Your landlord and the people they send to fix it can see them, so keep other people and
         papers out of the picture.
       </p>
       {error && <p className="mt-1 text-xs font-medium text-red-700">{error}</p>}

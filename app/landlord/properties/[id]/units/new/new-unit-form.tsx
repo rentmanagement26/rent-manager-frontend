@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import type { UnitType } from "@/lib/types";
 import Link from "next/link";
 
-export function NewUnitForm({ propertyId, unitTypes }: { propertyId: number; unitTypes: UnitType[] }) {
+export function NewUnitForm({ propertyId, unitTypes, error }: { propertyId: number; unitTypes: UnitType[]; error?: string }) {
   const [unitTypeId, setUnitTypeId] = useState(unitTypes[0]?.id ?? 0);
   const [label, setLabel] = useState("");
   const [bedrooms, setBedrooms] = useState("");
@@ -26,7 +26,7 @@ export function NewUnitForm({ propertyId, unitTypes }: { propertyId: number; uni
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         <div className="bg-white rounded-2xl border border-default shadow-sm p-6">
-
+          {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">{error}</p>}
 
           <form action={createUnitAction} className="flex flex-col gap-4">
    <input type="hidden" name="propertyId" value={propertyId} />
