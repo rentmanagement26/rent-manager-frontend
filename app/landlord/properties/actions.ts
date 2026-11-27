@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { requireBackendToken } from "@/lib/auth-guard";
 import { backendFetch } from "@/lib/api-client";
-import { extractErrorMessage, friendlyApiError } from "@/lib/api-error";
+import type { ApiRefusal } from "@/lib/api-error";
+import { extractErrorMessage, describeApiRefusal } from "@/lib/api-error";
 import type { CreatePropertyInput, CreateUnitInput, UpdateUnitInput } from "@/lib/types";
 import {
   getPropertyMediaUploadUrl,
@@ -14,7 +15,8 @@ import {
   registerUnitMedia,
 } from "@/lib/media-api";
 
-export async function createPropertyAction(formData: FormData) {
+// Used with useActionState: returns the refusal (shown on the form, which keeps what was typed) or redirects on success.
+export async function createPropertyAction(_previous: ApiRefusal | null, formData: FormData): Promise<ApiRefusal> {
   const session = await requireBackendToken(["Admin", "Landlord"]);
 
   const line2 = String(formData.get("line2") ?? "").trim();
@@ -35,10 +37,7 @@ export async function createPropertyAction(formData: FormData) {
   });
 
   // A refusal (plan limit reached, ...) goes back to the form as a message: throwing here shows a blank error page.
-  if (!response.ok) {
-    const message = await friendlyApiError(response, "property", "properties");
-    redirect(`/landlord/properties/new?error=${encodeURIComponent(message)}`);
-  }
+  if (!response.ok) return describeApiRefusal(response, "property", "properties");
 
   redirect("/landlord/properties");
 }
@@ -111,7 +110,7 @@ export async function deletePropertyMediaAction(propertyId: number, mediaId: num
 
 
 
-export async function createUnitAction(formData: FormData) {
+export async function createUnitAction(_previous: ApiRefusal | null, formData: FormData): Promise<ApiRefusal> {
   const session = await requireBackendToken(["Admin", "Landlord"]);
 
   const propertyId = Number(formData.get("propertyId") ?? 0);
@@ -130,10 +129,7 @@ export async function createUnitAction(formData: FormData) {
   });
 
   // A missing property (404) or a plan limit goes back to the form as a message instead of a blank error page.
-  if (!response.ok) {
-    const message = await friendlyApiError(response, "property", "units");
-    redirect(`/landlord/properties/${propertyId}/units/new?error=${encodeURIComponent(message)}`);
-  }
+  if (!response.ok) return describeApiRefusal(response, "unit", "units", "property");
 
   redirect(`/landlord/properties/${propertyId}`);
 }

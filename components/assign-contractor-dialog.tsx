@@ -37,14 +37,14 @@ export function AssignContractorDialog({ requestId, category, subtitle, hasJob, 
       <textarea id="instructions" rows={3} maxLength={1000} value={instructions} onChange={(event) => setInstructions(event.target.value)} className={textareaClass} />
 
       <label className="mt-3 flex cursor-pointer gap-2 text-sm">
-        <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
+        <input type="checkbox" aria-label="Share the tenant's name and phone with the contractor" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
         <span>
           <span className="font-semibold text-heading">Share the tenant&apos;s name and phone with the contractor</span>
           <span className="block text-xs text-muted">Off: the contractor sees &quot;Tenant of the unit&quot; and the access details only.</span>
         </span>
       </label>
       <label className="mt-2 flex cursor-pointer gap-2 text-sm">
-        <input type="checkbox" checked={agreed || mustBeAgreed} disabled={mustBeAgreed} onChange={(event) => setAgreed(event.target.checked)} className="mt-1" />
+        <input type="checkbox" aria-label="Already agreed with the contractor" checked={agreed || mustBeAgreed} disabled={mustBeAgreed} onChange={(event) => setAgreed(event.target.checked)} className="mt-1" />
         <span>
           <span className="font-semibold text-heading">Already agreed with the contractor</span>
           <span className="block text-xs text-muted">The job starts as accepted. Always on for Phone only: you enter their updates.</span>

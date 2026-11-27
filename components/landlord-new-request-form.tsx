@@ -188,7 +188,7 @@ export function NewRequestForm({ properties, initialUnitId }: { properties: Pick
 
       {!isCommon && form?.hasActiveTenancy && (
         <label className={`${cardClass} flex cursor-pointer gap-3`}>
-          <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
+          <input type="checkbox" aria-label="Share with the tenants" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
           <span className="text-sm">
             <span className="block font-semibold text-heading">Share with the tenants</span>
             <span className="block text-muted">They see the request, can add comments and photos, and are told about it. Untick to keep it to yourself.</span>

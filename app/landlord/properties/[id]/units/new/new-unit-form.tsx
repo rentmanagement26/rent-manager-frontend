@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { typeLabel } from "@/lib/type-labels";
 import { createUnitAction } from "@/app/landlord/properties/actions";
 import { PageHeader } from "@/components/page-header";
+import { PlanLimitNotice, RefusalMessage } from "@/components/plan-limit-notice";
+import type { LimitUsage } from "@/lib/plan-limits";
 import type { UnitType } from "@/lib/types";
 import Link from "next/link";
 
-export function NewUnitForm({ propertyId, unitTypes, error }: { propertyId: number; unitTypes: UnitType[]; error?: string }) {
+// `usage` is how much of the plan's unit limit is used (null when unknown). A refusal is shown on the form and what was typed stays.
+export function NewUnitForm({ propertyId, unitTypes, usage }: { propertyId: number; unitTypes: UnitType[]; usage: LimitUsage | null }) {
+  const [refusal, formAction, pending] = useActionState(createUnitAction, null);
   const [unitTypeId, setUnitTypeId] = useState(unitTypes[0]?.id ?? 0);
   const [label, setLabel] = useState("");
   const [bedrooms, setBedrooms] = useState("");
@@ -27,9 +31,10 @@ export function NewUnitForm({ propertyId, unitTypes, error }: { propertyId: numb
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         <div className="bg-white rounded-2xl border border-default shadow-sm p-6">
-          {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">{error}</p>}
+          <PlanLimitNotice usage={usage} nouns="units" />
+          {refusal && <RefusalMessage message={refusal.message} limitReached={refusal.limitReached} />}
 
-          <form action={createUnitAction} className="flex flex-col gap-4">
+          <form action={formAction} className="flex flex-col gap-4">
    <input type="hidden" name="propertyId" value={propertyId} />
                    <div className="flex flex-col gap-1.5">
               <label htmlFor="unitTypeId" className={labelClass}>Unit type</label>
@@ -121,9 +126,10 @@ export function NewUnitForm({ propertyId, unitTypes, error }: { propertyId: numb
               </Link>
               <button
                 type="submit"
-                className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark"
+                disabled={pending || usage?.full}
+                className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Add unit
+                {pending ? "Adding…" : "Add unit"}
               </button>
             </div>
               </form>

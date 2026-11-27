@@ -143,7 +143,7 @@ export function ReportProblemForm({ form }: { form: ReportForm }) {
         />
 
         <label className={`mt-4 flex cursor-pointer gap-3 rounded-lg border p-3 ${isEmergency ? "border-red-300 bg-red-50" : "border-default"}`}>
-          <input type="checkbox" checked={isEmergency} onChange={(event) => setIsEmergency(event.target.checked)} className="mt-1" />
+          <input type="checkbox" aria-label="This is an emergency" checked={isEmergency} onChange={(event) => setIsEmergency(event.target.checked)} className="mt-1" />
           <span className="text-sm">
             <span className="block font-semibold text-heading">This is an emergency</span>
             {isEmergency ? (
@@ -186,7 +186,8 @@ export function ReportProblemForm({ form }: { form: ReportForm }) {
         </p>
       )}
 
-      <div className="flex justify-end gap-2">
+      {/* Stays at the bottom of the visible area so Send request is never scrolled out of reach, on a laptop or a phone. */}
+      <div className="sticky bottom-0 z-10 -mb-8 flex justify-end gap-2 border-t border-default bg-slate-50 py-3">
         <Link href="/tenant/requests" className={ghostButton}>Cancel</Link>
         <button type="button" disabled={busy || savedId !== null} onClick={submit} className={primaryButton}>
           {busy ? "Sending…" : "Send request"}

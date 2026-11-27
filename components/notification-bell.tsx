@@ -2,7 +2,7 @@
 
 import { HouseLoader } from "@/components/house-loader";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { markAllNotificationsReadAction, markNotificationReadAction } from "@/lib/notification-actions";
 import { formatRelativeTime } from "@/lib/format-time";
@@ -20,6 +20,7 @@ const DROPDOWN_LIMIT = 6;
 
 export function NotificationBell({ viewAllHref }: { viewAllHref: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const count = useSyncExternalStore(subscribeToUnreadCount, getUnreadCountSnapshot, () => 0);
   const [items, setItems] = useState<NotificationItem[] | null>(null);
@@ -37,6 +38,11 @@ export function NotificationBell({ viewAllHref }: { viewAllHref: string }) {
       setLoadFailed(true);
     }
   }, []);
+
+  // A page can mark notifications read when it opens (a maintenance request does), so the count is read again on every page change.
+  useEffect(() => {
+    refreshUnreadCount();
+  }, [pathname]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

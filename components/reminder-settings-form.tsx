@@ -146,11 +146,11 @@ export function ReminderSettingsForm({ initial }: { initial: ReminderSettings })
             <h2 className="text-sm font-semibold text-heading">Delivery methods</h2>
             <p className="text-xs text-muted">At least one is required.</p>
             <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1" checked={email} disabled={off} onChange={(event) => setEmail(event.target.checked)} />
+              <input type="checkbox" aria-label="Email" className="mt-1" checked={email} disabled={off} onChange={(event) => setEmail(event.target.checked)} />
               <span>Email<span className="block text-xs text-muted">One email per day listing every lease that needs attention.</span></span>
             </label>
             <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1" checked={inApp} disabled={off} onChange={(event) => setInApp(event.target.checked)} />
+              <input type="checkbox" aria-label="In-app notification and phone push" className="mt-1" checked={inApp} disabled={off} onChange={(event) => setInApp(event.target.checked)} />
               <span>In-app notification and phone push<span className="block text-xs text-muted">One notification per day, however many leases are due. It names the first three and opens your renewals.</span></span>
             </label>
           </section>
@@ -210,7 +210,7 @@ export function ReminderSettingsForm({ initial }: { initial: ReminderSettings })
         <section className={`${cardClass} ${off ? "opacity-60" : ""}`}>
           <h2 className="text-sm font-semibold text-heading">More options</h2>
           <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1" checked={overdueAlerts} disabled={off} onChange={(event) => setOverdueAlerts(event.target.checked)} />
+            <input type="checkbox" aria-label="Remind me after the lease end date if nothing is recorded" className="mt-1" checked={overdueAlerts} disabled={off} onChange={(event) => setOverdueAlerts(event.target.checked)} />
             <span>Remind me after the lease end date if nothing is recorded<span className="block text-xs text-muted">Two reminders: on the end date and 7 days after. Then it stops.</span></span>
           </label>
           <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-muted">Reminders for a lease stop automatically once you record a decision on the Renewals page.</p>

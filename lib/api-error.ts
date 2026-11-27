@@ -22,23 +22,31 @@ export async function extractErrorMessage(response: Response): Promise<string> {
   return "Something went wrong. Please try again.";
 }
 
-// Turns the API's deliberate refusals into a sentence for the person: 403 limit_reached (plan limit) and 404 not_found
-// (a record that is not theirs). `noun` is what was being added, e.g. "property"; anything else uses the generic reader above.
-export async function friendlyApiError(response: Response, noun: string, nouns = `${noun}s`): Promise<string> {
+// What the person is told when the API refuses, and whether the refusal is "plan limit reached" (the screen then offers an Upgrade link).
+export interface ApiRefusal {
+  message: string;
+  limitReached: boolean;
+}
+
+// Turns the API's deliberate refusals into a sentence for the person: 403 limit_reached (plan limit; body has `message`, `limit`) and
+// 404 not_found (a record that is not theirs). `noun` is what was being added, e.g. "property"; `missing` is what a 404 means (a unit is added to a property, so a 404 is about the property); anything else uses the generic reader above.
+export async function describeApiRefusal(response: Response, noun: string, nouns = `${noun}s`, missing = noun): Promise<ApiRefusal> {
   const copy = response.clone();
   try {
     const body = await copy.json();
     const code = body?.code ?? body?.error ?? body?.message;
     if (response.status === 403 && code === "limit_reached") {
-      return `Your plan's limit for ${nouns} has been reached. Upgrade your plan to add more.`;
+      const own = typeof body?.message === "string" && body.message.trim() ? body.message.trim() : "";
+      const fallback = `Your plan allows ${body?.limit ?? "a set number of"} ${body?.limit === 1 ? noun : nouns}, and you have reached it.`;
+      return { message: own || fallback, limitReached: true };
     }
     if (response.status === 404 || code === "not_found") {
-      return `We could not find that ${noun}.`;
+      return { message: `We could not find that ${missing}.`, limitReached: false };
     }
   } catch {
     // Not JSON: fall through to the generic reader.
   }
-  return extractErrorMessage(response);
+  return { message: await extractErrorMessage(response), limitReached: false };
 }
 
 export class SessionExpiredError extends Error {

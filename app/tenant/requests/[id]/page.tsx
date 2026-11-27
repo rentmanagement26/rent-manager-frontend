@@ -5,6 +5,7 @@ import { LocalMoment } from "@/components/local-moment";
 import { CommentBox, RequestButtons } from "@/components/maintenance-request-actions";
 import { SessionExpiredError } from "@/lib/api-error";
 import { requireBackendToken } from "@/lib/auth-guard";
+import { markRequestNotificationsRead } from "@/lib/notifications-api";
 import { formatCalendarDate } from "@/lib/format-time";
 import { getMyRequest } from "@/lib/maintenance-api";
 import { STATUS_PILL, accessSummary, visitLine } from "@/lib/maintenance-format";
@@ -39,6 +40,9 @@ export default async function TenantRequestPage({ params }: { params: Promise<{ 
     return <p className="rounded-lg bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">Couldn&apos;t load this request. Refresh to try again.</p>;
   }
   if (!request) notFound();
+
+  // The person opened the request, so the bell's notifications about it are read.
+  await markRequestNotificationsRead(session.backendToken, request.id);
 
   const pill = STATUS_PILL[request.status];
   const place = request.commonAreaLocation ? `${request.location} (${request.commonAreaLocation})` : request.location;

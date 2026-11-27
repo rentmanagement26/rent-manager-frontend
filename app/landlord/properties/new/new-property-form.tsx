@@ -1,19 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { typeLabel } from "@/lib/type-labels";
 import Link from "next/link";
 import { createPropertyAction } from "@/app/landlord/properties/actions";
 import { PageHeader } from "@/components/page-header";
+import { PlanLimitNotice, RefusalMessage } from "@/components/plan-limit-notice";
+import type { LimitUsage } from "@/lib/plan-limits";
 import type { PropertyType } from "@/lib/types";
 
-export function NewPropertyForm({ propertyTypes, error }: { propertyTypes: PropertyType[]; error?: string }) {
+// `usage` is how much of the plan's property limit is used (null when unknown). A refusal from the API is shown on the form and
+// what was typed stays, because the fields are kept in state.
+export function NewPropertyForm({ propertyTypes, usage }: { propertyTypes: PropertyType[]; usage: LimitUsage | null }) {
+  const [refusal, formAction, pending] = useActionState(createPropertyAction, null);
   const [name, setName] = useState("");
   const [propertyTypeId, setPropertyTypeId] = useState(propertyTypes[0]?.id ?? 0);
   const [line1, setLine1] = useState("");
   const [city, setCity] = useState("");
   const [region, setRegion] = useState("");
   const [postalCode, setPostalCode] = useState("");
+  const [line2, setLine2] = useState("");
 
   const selectedType = propertyTypes.find((t) => t.id === propertyTypeId);
 
@@ -29,9 +35,10 @@ export function NewPropertyForm({ propertyTypes, error }: { propertyTypes: Prope
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         <div className="bg-white rounded-2xl border border-default shadow-sm p-6">
-          {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">{error}</p>}
+          <PlanLimitNotice usage={usage} nouns="properties" />
+          {refusal && <RefusalMessage message={refusal.message} limitReached={refusal.limitReached} />}
 
-          <form action={createPropertyAction} className="flex flex-col gap-4">
+          <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="name" className={labelClass}>Property name</label>
               <input
@@ -79,6 +86,8 @@ export function NewPropertyForm({ propertyTypes, error }: { propertyTypes: Prope
                 id="line2"
                 name="line2"
                 placeholder="Unit, suite, etc. (optional)"
+                value={line2}
+                onChange={(e) => setLine2(e.target.value)}
                 className={inputClass}
               />
             </div>
@@ -144,9 +153,10 @@ export function NewPropertyForm({ propertyTypes, error }: { propertyTypes: Prope
               </Link>
               <button
                 type="submit"
-                className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark"
+                disabled={pending || usage?.full}
+                className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Add property
+                {pending ? "Adding…" : "Add property"}
               </button>
             </div>
           </form>

@@ -278,7 +278,7 @@ export function LeaseWizard({
                 <LeaseTerms details={details} />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-heading">
-                    <input type="checkbox" checked={matches} onChange={(event) => setMatches(event.target.checked)} /> The terms above match the lease PDF
+                    <input type="checkbox" aria-label="The terms above match the lease PDF" checked={matches} onChange={(event) => setMatches(event.target.checked)} /> The terms above match the lease PDF
                   </label>
                   <button type="button" onClick={() => setEditingTerms(true)} className="rounded-full border border-default bg-white px-4 py-2 text-sm font-semibold text-heading hover:bg-subtle">
                     Change terms

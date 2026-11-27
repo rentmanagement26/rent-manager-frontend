@@ -25,6 +25,13 @@ const VISIBILITIES: { value: Visibility; label: string }[] = [
   { value: "Private", label: "Only me" },
 ];
 
+// The line under the box, so the person always sees what their choice does.
+const VISIBILITY_NOTES: Record<Visibility, string> = {
+  Everyone: "Your tenants are told about this comment.",
+  Work: "Shared with the contractor on the job. Your tenants do not see it.",
+  Private: "Not shared. Only you will see this.",
+};
+
 // The urgency of the request: a small menu while the landlord may change it, plain text otherwise. The tenants are told about a change.
 export function UrgencyPicker({ requestId, urgency, canChange }: { requestId: number; urgency: Urgency; canChange: boolean }) {
   const { busy, error, run } = useRunner();
@@ -57,7 +64,11 @@ export function LandlordCommentBox({ requestId }: { requestId: number }) {
 
   async function send() {
     if (!text.trim()) return;
-    if (await run(() => addLandlordCommentAction(requestId, text, visibility))) setText("");
+    if (await run(() => addLandlordCommentAction(requestId, text, visibility))) {
+      setText("");
+      // Back to the widest choice, so a private note does not make the next comment private by accident.
+      setVisibility("Everyone");
+    }
   }
 
   return (
@@ -80,7 +91,7 @@ export function LandlordCommentBox({ requestId }: { requestId: number }) {
           {busy ? "Sending…" : "Send"}
         </button>
       </div>
-      {visibility === "Everyone" && <p className="mt-1 text-xs text-muted">Your tenants are told about this comment.</p>}
+      <p className="mt-1 text-xs text-muted">{VISIBILITY_NOTES[visibility]}</p>
       {error && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{error}</p>}
     </div>
   );

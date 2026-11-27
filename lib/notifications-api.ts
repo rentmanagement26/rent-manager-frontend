@@ -31,3 +31,21 @@ export async function markAllNotificationsRead(token: string): Promise<void> {
 export async function markNotificationRead(token: string, id: number): Promise<void> {
   await notificationsRequest(`/${id}/read`, token, { method: "POST" });
 }
+
+// Marks as read the unread notifications about one maintenance request (they carry { "requestId": 12 } in `data`), because the
+// person has now opened that request. Never throws: a failure here must not stop the page from showing.
+export async function markRequestNotificationsRead(token: string, requestId: number): Promise<void> {
+  try {
+    const unread = await getMyNotifications(token, true);
+    const about = unread.filter((item) => {
+      try {
+        return Number(JSON.parse(item.data ?? "{}").requestId) === requestId;
+      } catch {
+        return false;
+      }
+    });
+    await Promise.all(about.map((item) => markNotificationRead(token, item.id)));
+  } catch {
+    // The bell simply keeps its count until the person marks them read.
+  }
+}

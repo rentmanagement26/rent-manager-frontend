@@ -77,6 +77,7 @@ export function RecoveryCodes({ codes, continueLabel, onContinue, compact = fals
       <label className="mb-4 flex items-start gap-2 text-sm text-body">
         <input
           type="checkbox"
+          aria-label="I've saved these codes somewhere safe"
           checked={acknowledged}
           onChange={(event) => {
             setAcknowledged(event.target.checked);

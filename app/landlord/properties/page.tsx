@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { requireBackendToken } from "@/lib/auth-guard";
 import { backendFetch } from "@/lib/api-client";
 import { PageHeader } from "@/components/page-header";
+import { PlanLimitNotice, UpgradeLink } from "@/components/plan-limit-notice";
+import { PROPERTIES_LIMIT, getLimitUsage } from "@/lib/plan-limits";
 import { PropertiesGrid } from "./properties-grid";
 import type { Property } from "@/lib/types";
 
@@ -13,7 +15,10 @@ export default async function PropertiesPage({
 }) {
   const { archived } = await searchParams;
   const session = await requireBackendToken(["Admin", "Landlord"]);
-  const response = await backendFetch("/api/v1/properties/mine", session.backendToken);
+  const [response, usage] = await Promise.all([
+    backendFetch("/api/v1/properties/mine", session.backendToken),
+    getLimitUsage(session.backendToken, PROPERTIES_LIMIT),
+  ]);
 
   if (response.status === 401) {
     redirect("/session-expired");
@@ -37,14 +42,26 @@ export default async function PropertiesPage({
         description="Every property in your portfolio, in one place."
       />
 
+      <PlanLimitNotice usage={usage} nouns="properties" />
+
       <div className="mb-6 rounded-2xl border border-default bg-accent-tint px-6 py-5 flex items-center justify-between gap-4 flex-wrap">
         <p className="text-sm font-medium text-accent-dark">Have another property to manage?</p>
-        <Link
-          href="/landlord/properties/new"
-          className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-dark whitespace-nowrap"
-        >
-          Add property
-        </Link>
+        {/* At the plan limit the button is switched off (a plain disabled button) and the Upgrade link takes its place. */}
+        {usage?.full ? (
+          <span className="flex items-center gap-3 text-sm text-accent-dark">
+            <UpgradeLink />
+            <button type="button" disabled className="cursor-not-allowed rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white opacity-50 whitespace-nowrap">
+              Add property
+            </button>
+          </span>
+        ) : (
+          <Link
+            href="/landlord/properties/new"
+            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-dark whitespace-nowrap"
+          >
+            Add property
+          </Link>
+        )}
       </div>
 
       {properties.length > 0 && (

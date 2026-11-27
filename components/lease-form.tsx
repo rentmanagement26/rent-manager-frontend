@@ -145,7 +145,7 @@ export function LeaseForm({
           <p className="mt-1">{warning.text}</p>
           {warning.requireAck && (
             <label className="mt-3 flex cursor-pointer items-center gap-2 font-semibold">
-              <input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /> I understand
+              <input type="checkbox" aria-label="I understand" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /> I understand
             </label>
           )}
         </div>

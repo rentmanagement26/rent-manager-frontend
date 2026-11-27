@@ -91,7 +91,7 @@ export function JobUpdateDialog({
       )}
       {type === "note" && (
         <label className="mt-3 flex cursor-pointer gap-2 text-sm">
-          <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} className="mt-1" />
+          <input type="checkbox" aria-label="The tenants can read this note" checked={visible} onChange={(event) => setVisible(event.target.checked)} className="mt-1" />
           <span className="font-semibold text-heading">The tenants can read this note</span>
         </label>
       )}
@@ -119,7 +119,7 @@ export function InstructionsDialog({ requestId, job, onClose }: { requestId: num
     <BillingDialog title="Change the instructions" subtitle={job.contractor.displayName}>
       <textarea aria-label="Instructions" rows={4} maxLength={1000} value={instructions} onChange={(event) => setInstructions(event.target.value)} className={inputClass} />
       <label className="mt-3 flex cursor-pointer gap-2 text-sm">
-        <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
+        <input type="checkbox" aria-label="Share the tenant's name and phone with the contractor" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
         <span className="font-semibold text-heading">Share the tenant&apos;s name and phone with the contractor</span>
       </label>
       {error && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{error}</p>}

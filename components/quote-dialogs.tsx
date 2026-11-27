@@ -52,7 +52,7 @@ export function AcceptQuoteDialog({ requestId, quote, onClose }: { requestId: nu
       <textarea id="accept-instructions" rows={3} maxLength={1000} value={instructions} onChange={(event) => setInstructions(event.target.value)} className={inputClass} />
 
       <label className="mt-3 flex cursor-pointer gap-2 text-sm">
-        <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
+        <input type="checkbox" aria-label="Share the tenant's name and phone with the contractor" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-1" />
         <span className="font-semibold text-heading">Share the tenant&apos;s name and phone with the contractor</span>
       </label>
 

@@ -87,6 +87,7 @@ export function ContractorForm({ contractor }: { contractor?: ContractorDetail }
               <label key={trade} className="flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"
+                  aria-label={`Preferred for ${trade}`}
                   checked={preferred.includes(trade)}
                   onChange={(event) => setPreferred(event.target.checked ? [...preferred, trade] : preferred.filter((item) => item !== trade))}
                   className="mt-1"
@@ -114,13 +115,13 @@ export function ContractorForm({ contractor }: { contractor?: ContractorDetail }
             In the app{contractor?.linkedAccountName ? `, as ${contractor.linkedAccountName}` : ""}. They answer jobs and quotes themselves.
           </p>
         ) : (
-          <div className="space-y-2">
+          <div role="radiogroup" aria-label="How will they get jobs?" className="space-y-2">
             {([
               { value: "EmailLink", title: "Email link", note: "A secure link for each job or quote. Needs an email." },
               { value: "PhoneOnly", title: "Phone only", note: "You phone them and enter their answers yourself." },
             ] as const).map((option) => (
               <label key={option.value} className="flex cursor-pointer items-start gap-2 text-sm">
-                <input type="radio" name="how" checked={how === option.value} onChange={() => setHow(option.value)} className="mt-1" />
+                <input type="radio" name="how" aria-label={option.title} checked={how === option.value} onChange={() => setHow(option.value)} className="mt-1" />
                 <span>
                   <span className="font-semibold text-heading">{option.title}</span>
                   <span className="block text-xs text-muted">{option.note}</span>

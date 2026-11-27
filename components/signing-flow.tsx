@@ -263,7 +263,7 @@ export function SigningFlow({
           <p className="rounded-xl bg-slate-50 px-4 py-4 text-sm text-body">{status.consentText}</p>
           {paper && <p className="mt-3 text-xs text-muted">You chose to sign on paper, so this is not needed.</p>}
           <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-heading">
-            <input type="checkbox" checked={agree} onChange={(event) => setAgree(event.target.checked)} /> I agree
+            <input type="checkbox" aria-label="I agree" checked={agree} onChange={(event) => setAgree(event.target.checked)} /> I agree
           </label>
         </StepLayout>
       )}
@@ -341,6 +341,7 @@ export function SigningFlow({
                     <label key={signer.id} className="mr-4 inline-flex items-center gap-1.5 text-xs">
                       <input
                         type="checkbox"
+                        aria-label={signer.displayName}
                         checked={alsoCovers.includes(signer.id)}
                         onChange={(event) => setAlsoCovers((current) => (event.target.checked ? [...current, signer.id] : current.filter((id) => id !== signer.id)))}
                       />
@@ -350,7 +351,7 @@ export function SigningFlow({
                 </fieldset>
               )}
               <label className="flex cursor-pointer items-center gap-2 border-t border-default pt-3 font-semibold text-heading">
-                <input type="checkbox" checked={confirmedCopy} onChange={(event) => setConfirmedCopy(event.target.checked)} /> This is the document I signed
+                <input type="checkbox" aria-label="This is the document I signed" checked={confirmedCopy} onChange={(event) => setConfirmedCopy(event.target.checked)} /> This is the document I signed
               </label>
             </div>
           )}
